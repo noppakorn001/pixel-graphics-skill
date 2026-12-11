@@ -3,8 +3,9 @@
 //   import { Canvas, ramp, shade, sphere, LIGHT } from "./pixel-kit.mjs";
 //
 // Node 18+ only (it uses node:fs and node:zlib). Everything is deterministic:
-// the same script always writes byte-identical files, so generated art can be
-// committed and diffed like any other build output.
+// the same script always draws the same pixels, so generated art can be
+// committed and diffed like any other build output. (PNG bytes can differ
+// between zlib builds on different machines; SVG output and pixels don't.)
 //
 // Colours are packed 0xRRGGBBAA numbers; 0 means transparent.
 

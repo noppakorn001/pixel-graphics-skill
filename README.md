@@ -150,8 +150,10 @@ npm test          # toolkit tests (node:test, no install needed)
 npm run showcase  # redraws docs/ from the example
 ```
 
-Output is deterministic: running `npm run showcase` again leaves `docs/`
-unchanged.
+Output is deterministic: the same script always draws the same pixels, and
+CI redraws `docs/` and checks it against the committed files. (PNG bytes can
+differ between zlib builds, so CI compares decoded pixels, using
+`scripts/check-pixels.mjs`.)
 
 ## Background
 

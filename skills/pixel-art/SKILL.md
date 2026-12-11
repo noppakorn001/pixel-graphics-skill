@@ -29,7 +29,8 @@ that imports it. It gives you:
 Generate art from code rather than drawing it once in an editor: the whole set
 then shares the same light, palette and scale, the user can ask for changes
 ("bigger crater", "less orange") and you can re-run the script, and the output
-is byte-identical every run, so it diffs cleanly. Hand-drawn pieces still fit
+draws identical pixels every run, so it diffs cleanly. (PNG bytes can vary
+between zlib builds on different machines; the pixels don't.) Hand-drawn pieces still fit
 this workflow: store them as `fromMap` text maps inside the generator.
 
 ## Workflow
@@ -131,6 +132,7 @@ Use `references/review-checklist.md`. At minimum:
 3. Run the checklist's scale-audit snippet in the browser so no image is shown
    at a non-integer scale.
 4. Re-run the generator and confirm the files did not change (determinism).
+   Compare on the same machine, or compare decoded pixels rather than PNG bytes.
 
 When replacing art the user already has, show before/after and ask before
 overwriting a hand-drawn piece. Redrawing does not guarantee an improvement:

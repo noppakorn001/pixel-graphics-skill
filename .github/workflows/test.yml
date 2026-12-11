@@ -9,6 +9,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         node: [18, 20, 22]
     steps:
@@ -20,4 +21,5 @@ jobs:
       - name: Showcase output is deterministic
         run: |
           npm run showcase
-          git diff --exit-code docs/
+          git diff --exit-code -- '*.svg'
+          node scripts/check-pixels.mjs docs
