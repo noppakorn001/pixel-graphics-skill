@@ -1,0 +1,4 @@
+node_modules/
+pixel-art-out/
+*.zip
+.DS_Store
