@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { test } from "node:test";
 
-import { Canvas, encodePng, fromMap, frame, hex, ramp, shade, sphere, toneIndex } from "../skills/pixel-art/scripts/pixel-kit.mjs";
+import { Canvas, encodePng, fromMap, frame, hex, ramp, shade, sphere, toneIndex } from "../skills/pixel-graphics/scripts/pixel-kit.mjs";
 
 const md5 = (data) => createHash("md5").update(data).digest("hex");
 

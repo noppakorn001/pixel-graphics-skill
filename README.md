@@ -1,13 +1,13 @@
-# pixel-art-skill
+# pixel-graphics-skill
 
 A [Claude skill](https://docs.claude.com/en/docs/agents-and-tools/agent-skills/overview) for
-drawing **high-quality pixel art for the web**, plus the small, dependency-free
+drawing **high-quality pixel graphics for the web**, plus the small, dependency-free
 JavaScript toolkit it uses.
 
 ![Three planets and a rocket drawn with pixel-kit, shown at 5x](docs/showcase.png)
 
-Pixel art looks "high quality" when it looks like one artist drew all of it on
-one grid under one light. Most pixel art on the web falls short on
+Pixel graphics look "high quality" when everything looks drawn by one hand on
+one grid under one light. Most pixel visuals on the web fall short on
 **consistency**, not detail: pixels of different sizes on one page, sprites lit
 from different sides, noisy dithering, blurry scaling, smooth gradients
 pretending to be pixels. This skill teaches Claude a workflow that avoids all of
@@ -18,16 +18,17 @@ exact scale.
 
 | Path | What it is |
 |---|---|
-| [`skills/pixel-art/SKILL.md`](skills/pixel-art/SKILL.md) | The skill: workflow, rules and common failure patterns |
-| [`skills/pixel-art/scripts/pixel-kit.mjs`](skills/pixel-art/scripts/pixel-kit.mjs) | The toolkit: canvas, palette ramps, dithering, lit spheres, outlines, PNG/SVG export |
-| [`skills/pixel-art/references/`](skills/pixel-art/references/) | Deeper notes: [shading & palettes](skills/pixel-art/references/shading-and-palettes.md), [web integration (CSS)](skills/pixel-art/references/web-integration.md), [review checklist](skills/pixel-art/references/review-checklist.md) |
-| [`skills/pixel-art/examples/showcase.mjs`](skills/pixel-art/examples/showcase.mjs) | A complete example that draws everything on this page |
+| [`skills/pixel-graphics/SKILL.md`](skills/pixel-graphics/SKILL.md) | The skill: an eight-phase workflow from brief to shipped, rules and common failure patterns |
+| [`skills/pixel-graphics/templates/generate-sprites.mjs`](skills/pixel-graphics/templates/generate-sprites.mjs) | A starter generator to copy into a project: visual-direction header, palette, example assets, contact sheet |
+| [`skills/pixel-graphics/scripts/pixel-kit.mjs`](skills/pixel-graphics/scripts/pixel-kit.mjs) | The toolkit: canvas, palette ramps, dithering, lit spheres, outlines, PNG/SVG export |
+| [`skills/pixel-graphics/references/`](skills/pixel-graphics/references/) | Deeper notes: [shading & palettes](skills/pixel-graphics/references/shading-and-palettes.md), [web integration (CSS)](skills/pixel-graphics/references/web-integration.md), [review checklist](skills/pixel-graphics/references/review-checklist.md) |
+| [`skills/pixel-graphics/examples/showcase.mjs`](skills/pixel-graphics/examples/showcase.mjs) | A complete example that draws everything on this page |
 | [`tests/`](tests/) | Tests for the toolkit (`npm test`) |
 
 ## The rules, in short
 
 1. **One pixel scale.** Every sprite, frame, border and animation step is a
-   whole multiple of one CSS scale (for example 3 CSS px per art pixel). A
+   whole multiple of one CSS scale (for example 3 CSS px per sprite pixel). A
    sprite needed at two sizes is drawn twice, never scaled by 12.5×.
 2. **One light.** Everything is lit from the upper left, so the set reads as
    one world.
@@ -41,8 +42,8 @@ exact scale.
    fixed-size scenery, `steps()` and `round()` for motion, no rotation, and UI
    borders, dividers and focus rings on the same grid.
 7. **Review before shipping.** Contact sheet, real page at desktop and phone
-   sizes, a scale audit, and a determinism check. And keep hand-drawn art that
-   already works: redrawing isn't always an improvement.
+   sizes, a scale audit, and a determinism check. And keep hand-drawn sprites that
+   already work: redrawing isn't always an improvement.
 
 ## Dithering, the most common mistake
 
@@ -67,37 +68,44 @@ Copy the skill folder into your personal skills (all projects) or a project's
 skills folder:
 
 ```bash
-git clone https://github.com/noppakorn001/pixel-art-skill.git
+git clone https://github.com/noppakorn001/pixel-graphics-skill.git
 ```
 
 ```bash
-mkdir -p ~/.claude/skills && cp -R pixel-art-skill/skills/pixel-art ~/.claude/skills/
+mkdir -p ~/.claude/skills && cp -R pixel-graphics-skill/skills/pixel-graphics ~/.claude/skills/
 ```
 
-or, for one project only, copy it to `.claude/skills/pixel-art` inside that
+or, for one project only, copy it to `.claude/skills/pixel-graphics` inside that
 project. Claude picks it up automatically the next time a session starts.
 
 ### Claude apps (claude.ai, desktop)
 
-Zip the `skills/pixel-art` folder and upload it in **Settings → Capabilities →
+Zip the `skills/pixel-graphics` folder and upload it in **Settings → Capabilities →
 Skills** (the exact menu can vary by plan):
 
 ```bash
-cd pixel-art-skill/skills && zip -r pixel-art.zip pixel-art
+cd pixel-graphics-skill/skills && zip -r pixel-graphics.zip pixel-graphics
 ```
 
 ## Using it
 
-Just ask for pixel art; the skill triggers on its own. For example:
+Just ask for pixel graphics; the skill triggers on its own. For example:
 
-- "Redo the hero of my landing page as a pixel-art night sky with a moon."
+- "Redo the hero of my landing page as a pixel-style night sky with a moon."
 - "Make 32×32 pixel icons for these four features, same style as the logo."
 - "My pixel sprites look blurry and some look bigger than others. Fix it."
 - "Upgrade the game's UI to look like a polished 16-bit RPG menu."
 
-Claude will audit what's there, choose a scale, light and palette, write a
-generator script with pixel-kit, show you a contact sheet, wire the art into
-your CSS and check it in the browser.
+Claude then works through the skill's eight phases:
+
+1. **Brief and asset list** — what to make, where it goes, what already exists
+2. **Visual direction** — one pixel scale, one light, one palette family
+3. **Generator setup** — copies pixel-kit and the starter template into your project
+4. **Drawing** — ramps, seam-only dithering, cleanup, outlines
+5. **Contact sheet review** — checks silhouettes, light, noise, readability
+6. **Integration** — exact CSS sizes, fixed-size scenery, grid-aligned motion and UI
+7. **Browser verification** — desktop and phone, scale audit, console, determinism
+8. **Delivery** — what was made, how to regenerate, what was verified
 
 ## Using the toolkit directly
 
@@ -137,7 +145,7 @@ const heart = fromMap(
 heart.saveSvg("heart.svg", 4);
 ```
 
-See the [toolkit source](skills/pixel-art/scripts/pixel-kit.mjs) for the full
+See the [toolkit source](skills/pixel-graphics/scripts/pixel-kit.mjs) for the full
 API: `Canvas` (`set`, `each`, `line`, `blit`, `cleanOrphans`, `outline`,
 `scaled`, `colorCount`, `savePng`, `toSvg`/`saveSvg`), `ramp`, `shade`,
 `toneIndex`, `bayer`, `sphere`, `rimTone`, `cylinderTone`, `frame`, `fromMap`,
@@ -158,7 +166,7 @@ differ between zlib builds, so CI compares decoded pixels, using
 ## Background
 
 These rules were distilled from upgrading a portfolio site to a consistent
-pixel-art space theme: planets, an Earth horizon, a nebula, mission icons, a
+pixel-style space theme: planets, an Earth horizon, a nebula, mission icons, a
 satellite, a rocket, a cow on the Moon, 9-slice card frames, pixel fonts and
 grid-aligned UI. The mistakes along the way (washed-out orange parachutes,
 speckled shield rims, a satellite dish that looked like a mushroom, a cow that

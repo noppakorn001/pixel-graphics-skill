@@ -1,9 +1,9 @@
-// pixel-kit: a tiny, dependency-free toolkit for drawing pixel art from code.
+// pixel-kit: a tiny, dependency-free toolkit for drawing pixel graphics from code.
 //
 //   import { Canvas, ramp, shade, sphere, LIGHT } from "./pixel-kit.mjs";
 //
 // Node 18+ only (it uses node:fs and node:zlib). Everything is deterministic:
-// the same script always draws the same pixels, so generated art can be
+// the same script always draws the same pixels, so generated sprites can be
 // committed and diffed like any other build output. (PNG bytes can differ
 // between zlib builds on different machines; SVG output and pixels don't.)
 //
@@ -271,15 +271,15 @@ export class Canvas {
     return new Set([...this.pixels].filter(Boolean)).size;
   }
 
-  /** Writes a PNG at 1 art pixel = 1 image pixel. Scale it up in CSS, never in the file. */
+  /** Writes a PNG at 1 sprite pixel = 1 image pixel. Scale it up in CSS, never in the file. */
   savePng(path) {
     write(path, encodePng(this.width, this.height, this.pixels));
     return this;
   }
 
   /**
-   * Pixel art as SVG: one <path> per colour, each row's runs merged into
-   * rectangles, with width/height set to `scale` CSS pixels per art pixel and
+   * Pixel sprites as SVG: one <path> per colour, each row's runs merged into
+   * rectangles, with width/height set to `scale` CSS pixels per sprite pixel and
    * shape-rendering="crispEdges". Small, sharp at any zoom, no image-rendering needed.
    */
   toSvg(scale = 3) {

@@ -1,7 +1,7 @@
 // Draws a small example set with pixel-kit: three planets, a hand-mapped
 // rocket, two 9-slice frames, a contact sheet and a dithering study.
 //
-//   node examples/showcase.mjs [output-folder]     (default: ./pixel-art-out)
+//   node examples/showcase.mjs [output-folder]     (default: ./pixel-sprites-out)
 //
 // Every image is deterministic, so re-running changes nothing.
 
@@ -25,7 +25,7 @@ import {
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 
-const OUT = pathToFileURL(`${resolve(process.argv[2] ?? "pixel-art-out")}/`);
+const OUT = pathToFileURL(`${resolve(process.argv[2] ?? "pixel-sprites-out")}/`);
 
 // Hue-shifted ramps, darkest first: shadows lean indigo, highlights lean warm.
 const P = {

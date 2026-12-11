@@ -1,8 +1,8 @@
 # Review checklist
 
-Go through this before telling the user the art is done.
+Go through this before telling the user the sprites are done.
 
-## Art (look at a contact sheet at 5× or more)
+## Sprites (look at a contact sheet at 5× or more)
 
 - [ ] Every sprite is lit from the same direction.
 - [ ] Shading snaps to ramps; no smooth gradients (`colorCount()` per material
@@ -14,17 +14,17 @@ Go through this before telling the user the art is done.
 - [ ] Silhouettes read as the intended object when filled solid dark.
 - [ ] Sprites read at 1× display size, not just zoomed in.
 - [ ] Canvas shape matches its slot (square icon → square canvas).
-- [ ] Art behind text is dark and calm enough to keep the text readable.
-- [ ] Anything that replaces existing hand-drawn art is clearly better; if not,
+- [ ] Anything drawn behind text is dark and calm enough to keep the text readable.
+- [ ] Anything that replaces existing hand-drawn sprites is clearly better; if not,
       the original pixels are kept.
 
 ## Page (load it at desktop and phone widths)
 
-- [ ] Every pixel image is shown at an integer multiple of its art size
+- [ ] Every pixel image is shown at an integer multiple of its source size
       (run the audit below).
 - [ ] All pixel elements share one scale per breakpoint.
 - [ ] Scenery is fixed-size and centred, not stretched.
-- [ ] Motion moves in whole art pixels; nothing pixel-art rotates.
+- [ ] Motion moves in whole sprite pixels; no pixel sprite rotates.
 - [ ] UI borders, dividers, shadows and focus rings are on the grid.
 - [ ] `prefers-reduced-motion` turns motion off.
 - [ ] No console errors, no missing images (404s).
@@ -69,7 +69,7 @@ too; ignore them.
 ## Determinism check
 
 ```bash
-md5sum public/art/* > /tmp/before.txt   # md5 -q on macOS
-node scripts/generate-art.mjs
-md5sum public/art/* | diff - /tmp/before.txt && echo deterministic
+md5sum public/sprites/* > /tmp/before.txt   # md5 -q on macOS
+node scripts/generate-sprites.mjs
+md5sum public/sprites/* | diff - /tmp/before.txt && echo deterministic
 ```

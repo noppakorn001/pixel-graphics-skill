@@ -1,15 +1,15 @@
 {
-  "name": "pixel-art-skill",
+  "name": "pixel-graphics-skill",
   "version": "1.0.0",
   "private": true,
-  "description": "A Claude skill and a dependency-free toolkit for drawing high-quality pixel art for the web.",
+  "description": "A Claude skill and a dependency-free toolkit for drawing high-quality pixel graphics for the web.",
   "type": "module",
   "license": "MIT",
   "engines": {
     "node": ">=18"
   },
   "scripts": {
-    "showcase": "node skills/pixel-art/examples/showcase.mjs docs",
+    "showcase": "node skills/pixel-graphics/examples/showcase.mjs docs",
     "test": "node --test"
   }
 }

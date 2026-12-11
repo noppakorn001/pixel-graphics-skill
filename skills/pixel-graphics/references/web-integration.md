@@ -1,7 +1,7 @@
 # Web integration
 
-CSS and markup patterns that keep pixel art on one grid in the browser. The
-examples use a scale of 3 CSS px per art pixel; substitute your own.
+CSS and markup patterns that keep pixel graphics on one grid in the browser. The
+examples use a scale of 3 CSS px per sprite pixel; substitute your own.
 
 ## Contents
 
@@ -18,12 +18,12 @@ examples use a scale of 3 CSS px per art pixel; substitute your own.
 ```css
 .sprite {
   image-rendering: pixelated; /* nearest-neighbour, no blur */
-  width: 132px;               /* 44 art px × 3 */
+  width: 132px;               /* 44 sprite px × 3 */
   height: 132px;
 }
 ```
 
-- Always set both dimensions explicitly, as exact multiples of the art size.
+- Always set both dimensions explicitly, as exact multiples of the source size.
   `width: 100%`, `max-width`, `object-fit` and flex shrinking all produce
   fractional scales that make pixels uneven.
 - Put the same numbers on the `<img width height>` attributes (or Next.js
@@ -31,7 +31,7 @@ examples use a scale of 3 CSS px per art pixel; substitute your own.
 - SVGs from `saveSvg()` already carry `width`/`height` at the chosen scale and
   `shape-rendering="crispEdges"`; they need no `image-rendering`.
 - Keep `image-rendering: pixelated` off photos and normal UI; scope it to the
-  pixel-art elements.
+  pixel-styled elements.
 - At a breakpoint, change every pixel element's scale together (3× → 2×), never
   one element alone.
 
@@ -45,7 +45,7 @@ an integer scale. Instead give the scene a fixed size and centre it:
   position: absolute;
   left: 50%;
   top: 0;
-  width: 1440px;   /* art width × scale */
+  width: 1440px;   /* source width × scale */
   height: 864px;
   translate: -50% 0;
   image-rendering: pixelated;
@@ -53,7 +53,7 @@ an integer scale. Instead give the scene a fixed size and centre it:
 .hero { overflow: hidden; }
 ```
 
-Wide screens see more empty sky around the art (draw the edges to fade into the
+Wide screens see more empty sky around the scene (draw the edges to fade into the
 background colour); narrow screens crop the sides.
 
 Tiling layers (stars) can use `background-size` in exact multiples:
@@ -66,7 +66,7 @@ Tiling layers (stars) can use `background-size` in exact multiples:
 
 ```css
 .card {
-  border: 12px solid transparent;                       /* 4 art px × 3 */
+  border: 12px solid transparent;                       /* 4 sprite px × 3 */
   border-image: url("/frame-card.png") 4 fill / 12px;   /* 9×9 tile, slice 4 */
   image-rendering: pixelated;
 }
@@ -79,14 +79,14 @@ Tiling layers (stars) can use `background-size` in exact multiples:
 ```
 
 `fill` paints the tile's centre as the background. Keep `border-radius` at 0:
-the stepped corners are in the art.
+the stepped corners are in the tile.
 
 ## 4. Motion on the grid
 
-Anything that moves should land on whole art pixels.
+Anything that moves should land on whole sprite pixels.
 
 ```css
-@keyframes float { 50% { translate: 0 -9px; } }  /* 3 art px */
+@keyframes float { 50% { translate: 0 -9px; } }  /* 3 sprite px */
 .planet { animation: float 7s steps(3) infinite; }
 
 /* Parallax driven by a --scroll-y custom property set from JS. */
@@ -99,7 +99,7 @@ Anything that moves should land on whole art pixels.
 - `steps(n)` timing makes keyframe motion jump in whole pixels.
 - CSS `round()` snaps computed offsets to the grid; keep the plain `calc` line
   first as a fallback for browsers without `round()`.
-- Avoid `rotate` on pixel art. Rotation resamples the sprite and smears its
+- Avoid `rotate` on pixel sprites. Rotation resamples the sprite and smears its
   edges. Swing with a few pre-drawn frames, a small stepped translate, or a
   blink (`steps(1)` opacity) instead.
 - Twinkles and blinks: `animation: blink 4s steps(1) infinite`.
@@ -108,7 +108,7 @@ Anything that moves should land on whole art pixels.
 
 ## 5. UI details on the grid
 
-Once the art is on a 3-px grid, 1-px UI lines look out of place. Bring the UI
+Once the sprites are on a 3-px grid, 1-px UI lines look out of place. Bring the UI
 onto the same grid:
 
 ```css
@@ -169,9 +169,9 @@ normal readable font; pixel fonts are for numbers, labels and headings.
   real alt text.
 - Wrap all motion in `@media (prefers-reduced-motion: no-preference)` or turn
   it off under `reduce`.
-- Check text contrast against the busiest part of the art behind it, not the
+- Check text contrast against the busiest part of the scene behind it, not the
   average.
 - 1× PNGs are tiny; SVG sprites are tinier when they have few colours. Run
   large PNGs through `oxipng`/`pngcrush` if you need to, since the kit writes
   plain deflate.
-- Preload only the hero art; let the rest load lazily.
+- Preload only the hero image; let the rest load lazily.
