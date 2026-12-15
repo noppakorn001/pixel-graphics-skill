@@ -40,7 +40,9 @@ const walk = (dir) =>
 let changed = 0;
 for (const file of walk(process.argv[2] ?? "docs")) {
   const committed = execFileSync("git", ["show", `HEAD:${file}`]);
-  if (pixels(committed) !== pixels(readFileSync(file))) {
+  const current = readFileSync(file);
+  if (committed.equals(current)) continue; // untouched (also covers PNGs not written by pixel-kit)
+  if (pixels(committed) !== pixels(current)) {
     console.error(`pixels changed: ${file}`);
     changed += 1;
   }
