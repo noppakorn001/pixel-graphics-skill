@@ -21,7 +21,8 @@ a short drawing workflow and a toolkit so the output is clean the first time.
 | [`skills/pixel-graphics/templates/generate-sprites.mjs`](skills/pixel-graphics/templates/generate-sprites.mjs) | A starter drawing script: palette, a lit sphere, an icon at two sizes, a frame, a contact sheet |
 | [`skills/pixel-graphics/scripts/pixel-kit.mjs`](skills/pixel-graphics/scripts/pixel-kit.mjs) | The toolkit: canvas, palette ramps, dithering, lit spheres, outlines, PNG/SVG export |
 | [`skills/pixel-graphics/references/`](skills/pixel-graphics/references/) | Deeper notes: [shading & palettes](skills/pixel-graphics/references/shading-and-palettes.md), and (optional) [using sprites on a web page](skills/pixel-graphics/references/web-integration.md) |
-| [`skills/pixel-graphics/examples/showcase.mjs`](skills/pixel-graphics/examples/showcase.mjs) | A complete example that draws everything on this page |
+| [`skills/pixel-graphics/examples/showcase.mjs`](skills/pixel-graphics/examples/showcase.mjs) | A complete example: the planets, rocket and frames above |
+| [`skills/pixel-graphics/examples/starship.mjs`](skills/pixel-graphics/examples/starship.mjs) | A larger sprite (28x132): a stainless-steel two-stage rocket, with notes on what review caught |
 | [`tests/`](tests/) | Tests for the toolkit (`npm test`) |
 
 ## The rules, in short
@@ -53,6 +54,26 @@ With pixel-kit this is just the `spread` argument of `shade()`:
 shade(ramp, tone, x, y, 0);    // clean bands: rims, outlines, UI
 shade(ramp, tone, x, y, 0.42); // boundary dither: planets, big surfaces
 ```
+
+## A larger sprite
+
+<img src="docs/starship.png" alt="A stainless-steel two-stage rocket, 28x132 sprite pixels, shown at 4x with 1x and 2x copies" align="right" width="256">
+
+[`examples/starship.mjs`](skills/pixel-graphics/examples/starship.mjs) draws a
+Starship-style rocket in about 150 lines, following the same five steps:
+
+1. **Size, light, palette.** 28x132 pixels, lit from the upper left, three
+   short ramps: steel, heat-shield tiles and flame.
+2. **Silhouette, then light, then detail.** An ogive nose on a straight
+   barrel, shaded as a cylinder; heat-shield tiles on the shadow side; flaps,
+   a hot-staging ring, grid fins, weld seams and a dithered plume.
+3. **Clean up.** Orphan pixels removed, one dark outline, 17 colours.
+4. **Review.** The first pass looked wrong at 4x: the steel used the top of
+   its ramp everywhere and read as white paint, and rounded flaps read as
+   blobs. Both are fixed in the script, with a comment saying why.
+5. **Export.** A 1x PNG and a 3x SVG.
+
+<br clear="right">
 
 ## Does it help? A test
 

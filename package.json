@@ -9,7 +9,7 @@
     "node": ">=18"
   },
   "scripts": {
-    "showcase": "node skills/pixel-graphics/examples/showcase.mjs docs",
+    "showcase": "node skills/pixel-graphics/examples/showcase.mjs docs && node skills/pixel-graphics/examples/starship.mjs docs",
     "test": "node --test"
   }
 }
