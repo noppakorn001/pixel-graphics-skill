@@ -63,6 +63,14 @@ as the object. If it doesn't, no shading will fix it.
   `canvas.each((x, y, u, v) => …)` so one function works at both sizes, then
   hand-fix the small one if it turns mushy.
 
+**Make small sprites readable.** At 32 px and below, realistic proportions
+disappear. Exaggerate the features that identify the object, at least 2 px
+thick: a sword's crossguard and grip, a key's teeth, a shield's boss, a
+potion's neck and cork. Thin parts that must stay thin (a blade) still need a
+lit edge and a dark edge so they read as a form, not a line. In a set, make
+every item fill its canvas about equally — similar width and visual weight —
+so none looks small or faint beside the others.
+
 **Never use smooth gradients.** Dozens of in-between colours read as a blurry
 render. Every pixel comes from the ramp.
 
@@ -94,7 +102,10 @@ thresholds, not raw noise: thresholds make shapes, raw noise makes grain.
 Put every sprite on one sheet with `scaled(5)` or more, on the background it
 will be used on, save it, then open the image and look at it. Check:
 
-- silhouettes read at a glance, and still read at 1× size;
+- silhouettes read at a glance, and still read at 1× size — look at a 1×
+  copy, not only the zoomed one;
+- identifying features are big enough to see at 1×, and items in a set carry
+  similar visual weight;
 - light comes from the same side on every sprite;
 - no speckles, no washed-out colours, no noisy dither (see below);
 - sprites in a set share size, outline style and palette;
@@ -129,6 +140,8 @@ Check every sprite for these.
   (`tone * 0.78 + 0.08`) and use spread ≤ 0.15.
 - **Speckled rims and lines.** Dither on a 1 px edge gives broken dots; use
   spread 0 there.
+- **Thin, faint small sprites.** A slim blade with a 1 px crossguard vanishes
+  at 1×; exaggerate the identifying parts and fill the canvas.
 - **Over-rendered small sprites.** Under ~24 px, texture turns to mush; use
   flat shapes and 3–4 colours.
 - **Wrong form.** A satellite dish drawn as a dome reads as a mushroom. Fix the
