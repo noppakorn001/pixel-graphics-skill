@@ -54,6 +54,41 @@ shade(ramp, tone, x, y, 0);    // clean bands: rims, outlines, UI
 shade(ramp, tone, x, y, 0.42); // boundary dither: planets, big surfaces
 ```
 
+## Does it help? A test
+
+Two Claude runs got the same prompt: *"Make a 32x32 pixel item set for my RPG
+inventory: a sword, a health potion, a key and a wooden shield. They should look
+like one polished, matching set."* One run had the skill, the other didn't.
+
+![Top row: with the skill. Bottom row: without the skill. 32x32 sprites shown at 8x.](docs/test-item-set.png)
+
+*Top row: with the skill. Bottom row: without it. Shown at 8x.*
+
+| Check | With skill | Without |
+|---|---|---|
+| Four 32x32 PNGs | ✅ | ✅ |
+| 16 or fewer colours per sprite | ✅ (max 15) | ❌ (potion: 18) |
+| No smooth gradients | ✅ | ✅ |
+| Zoomed preview sheet | ✅ | ✅ |
+| Same light direction on every sprite | ✅ | ✅ |
+| **Passed** | **5/5** | **4/5** |
+| Tokens / time | ~92k / ~3 min | ~84k / ~3 min |
+
+What the test showed, honestly:
+
+- Claude without the skill is already decent at small hand-placed sprites.
+- With the skill, the set kept a tighter palette, the potion has more depth,
+  and the drawing script runs with plain Node (no Python or Pillow needed).
+- The skill's sword came out too slim, its crossguard nearly invisible at 1x.
+  That led to a new rule in the skill: at 32 px and below, exaggerate the
+  features that identify an object and balance visual weight across a set.
+  The images above are from before that rule was added.
+
+The test case lives in
+[`skills/pixel-graphics/evals/item-set-32px`](skills/pixel-graphics/evals/item-set-32px),
+alongside cases for a planet and moon and for icons at two sizes, in the
+layout `claude plugin eval` reads.
+
 ## Install
 
 ### Claude Code
