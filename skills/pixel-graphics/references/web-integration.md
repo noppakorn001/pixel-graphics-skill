@@ -12,6 +12,7 @@ examples use a scale of 3 CSS px per sprite pixel; substitute your own.
 5. UI details on the grid
 6. Pixel text and numbers
 7. Accessibility and performance
+8. Checking the scale in a browser
 
 ## 1. Images at an exact scale
 
@@ -164,6 +165,7 @@ Set `--glyph-px` to a multiple of the grid (6px, 9px …). Body text stays in a
 normal readable font; pixel fonts are for numbers, labels and headings.
 
 ## 7. Accessibility and performance
+8. Checking the scale in a browser
 
 - Decorative sprites get `alt=""` and `aria-hidden="true"`; meaningful icons get
   real alt text.
@@ -175,3 +177,34 @@ normal readable font; pixel fonts are for numbers, labels and headings.
   large PNGs through `oxipng`/`pngcrush` if you need to, since the kit writes
   plain deflate.
 - Preload only the hero image; let the rest load lazily.
+
+## 8. Checking the scale in a browser
+
+Paste into the browser console (or run with a browser automation tool). It
+lists every image whose displayed size is not a whole multiple of its natural
+size, and reports the scales in use.
+
+```js
+(() => {
+  const issues = [];
+  const scales = new Map();
+  for (const img of document.querySelectorAll("img")) {
+    if (!img.complete || !img.naturalWidth) continue;
+    const r = img.getBoundingClientRect();
+    if (!r.width) continue;
+    const sx = r.width / img.naturalWidth;
+    const sy = r.height / img.naturalHeight;
+    const name = img.currentSrc.split("/").pop();
+    scales.set(name, +sx.toFixed(3));
+    if (Math.abs(sx - Math.round(sx)) > 0.01 || Math.abs(sx - sy) > 0.01) {
+      issues.push({ name, natural: `${img.naturalWidth}x${img.naturalHeight}`, shown: `${r.width.toFixed(1)}x${r.height.toFixed(1)}`, scale: sx.toFixed(3) });
+    }
+  }
+  console.table(issues);
+  return { distinctScales: [...new Set(scales.values())].sort(), issues: issues.length };
+})();
+```
+
+SVG sprites carry their own display size, so check those by comparing the
+rendered width with `viewBox` width × scale. Photos will show up in the list
+too; ignore them.

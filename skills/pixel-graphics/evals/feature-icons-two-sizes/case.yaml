@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: feature-icons-two-sizes
+expected_outcome: |
+  Four matching pixel icons (rocket, shield, chat bubble, gear) delivered as files,
+  crisp at both 96px and 48px (drawn at sizes that divide those evenly, ideally one
+  source size per display size), with a consistent light direction and palette, plus an
+  HTML/CSS snippet that shows them at exact sizes with crisp rendering.

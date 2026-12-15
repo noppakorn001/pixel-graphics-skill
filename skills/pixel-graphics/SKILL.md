@@ -1,235 +1,143 @@
 ---
 name: pixel-graphics
-description: Create and ship high-quality pixel graphics for websites and apps from start to finish — plan the asset list, set one scale, light and palette, draw sprites, icons, planets, backgrounds, UI frames and pixel fonts from code, integrate them with crisp CSS, and verify in the browser. Use this skill whenever the user wants pixel graphics or pixel-style visuals, 8-bit/16-bit/retro/arcade looks, a pixel-styled site, landing page or game UI, pixel icons or sprites, to upgrade or clean up existing pixel sprites, or to fix blurry, mixed-size or inconsistent pixel images, even if they don't say "skill" or name a technique.
+description: Draw high-quality pixel graphics efficiently — sprites, icons, items, characters, planets, tiles, UI frames — with one light source, short hue-shifted palettes, seam-only dithering and clean edges, generated from code so a whole set stays consistent. Use this skill whenever the user asks for pixel sprites, pixel icons, 8-bit/16-bit/retro graphics, game assets in a pixel style, or wants existing pixel graphics to look cleaner or more polished, even if they don't name a technique.
 ---
 
-# High-quality pixel graphics, from brief to shipped
+# High-quality pixel graphics
 
-Pixel graphics read as "high quality" when everything looks drawn by one hand
-on one grid under one light. Most pixel visuals on the web fall short on
-**consistency**, not detail: pixels of different sizes on one page, sprites lit
-from different sides, noisy dithering, blurry scaling, smooth gradients
-pretending to be pixels. This skill takes a pixel-graphics job from the first
-request to a verified, shipped result, keeping everything consistent along the
-way.
+Pixel graphics look polished when every sprite looks drawn by one hand: one
+light direction, a few deliberate colours per material, crisp silhouettes, no
+stray pixels. Draw them with code using the toolkit here, so a whole set shares
+those rules, any change is an edit and a re-run, and the output is the same
+every time.
 
-Terms used below: a **sprite pixel** is one pixel of the source image; the
-**scale** is how many CSS pixels one sprite pixel covers on the page.
+## Toolkit
 
-## What's in this skill
+`scripts/pixel-kit.mjs` — dependency-free, Node 18+. Copy it next to your
+drawing script and import what you need:
 
-| Path | Use it for |
-|---|---|
-| `scripts/pixel-kit.mjs` | Dependency-free Node 18+ toolkit: `Canvas`, ramps, dithering, lit spheres, outlines, 9-slice frames, text-map sprites, PNG/SVG export, contact sheets |
-| `templates/generate-sprites.mjs` | A starter generator: visual-direction header, palette, example assets, contact sheet |
-| `examples/showcase.mjs` | Complete recipes: cratered moon, Mars with a polar cap, banded ice planet, hand-mapped rocket, frames, a dithering study |
-| `references/shading-and-palettes.md` | Building ramps; shading spheres, craters, cylinders, rings, horizons, skies |
-| `references/web-integration.md` | CSS and markup: exact scaling, fixed-size scenery, border-image frames, motion on the grid, pixel UI, pixel fonts |
-| `references/review-checklist.md` | The final checklist, a browser scale-audit snippet and a determinism check |
+- `Canvas` — `set/get`, `each((x, y, u, v) => …)`, `line`, `blit`,
+  `cleanOrphans()`, `outline()`, `scaled(n)`, `colorCount()`,
+  `savePng(path)`, `saveSvg(path, scale)`
+- `ramp(...hex)` and `shade(ramp, tone, x, y, spread)` — palettes and dithering
+- `sphere()`, `rimTone()`, `cylinderTone()`, `LIGHT` — lighting for round forms
+- `fromMap(rows, palette)` — hand-placed sprites written as text
+- `frame()` — 9-slice frame/button tiles
+- `fbm()`, `random()`, `spin()` — seeded noise for texture
 
-Paths are relative to this skill's folder. Read a reference when you reach the
-phase that needs it, not all up front.
+`templates/generate-sprites.mjs` is a starter script (palette, a lit sphere,
+an icon drawn at two sizes, a frame, a contact sheet). `examples/showcase.mjs`
+has complete recipes: a cratered moon, Mars with a polar cap, a banded planet,
+a hand-mapped rocket.
 
-## The workflow
+## Workflow
 
-Work through the phases in order. Each ends with something concrete, so the
-user can see progress and redirect early. For a small job (one icon, one fix)
-the phases are short, but don't skip them: skipping phase 2 is how pages end up
-with three pixel sizes.
+### 1. Decide size, light and palette first
 
-### Phase 1 — Brief and asset list
-
-Find out what is being made and where it will live, from the request and the
-project itself:
-
-- **Where it appears.** Which pages, sections and components; the framework
-  (plain HTML, React/Next, Vue, a game engine); where static files are served
-  from (`public/`, `static/`, `assets/`).
-- **What already exists.** If there are pixel sprites, audit them: for every
-  image and pixel-styled element, note its source size, its displayed size, and
-  the scale between them. Mixed scales are the most common problem and the
-  easiest win. Note which pieces were hand-drawn and look good; those are
-  assets to keep.
-- **The mood.** Night sky, cosy café, dungeon, sci-fi UI... and the existing
-  brand colours, if any.
-
-Write an **asset list**: every image to produce with its source size, displayed
-size and where it goes. For a site this usually includes a hero scene or
-background, a few sprites or icons (often at two sizes), frames for cards and
-buttons, and decorative details (stars, dividers). Put the list at the top of
-the generator (phase 3) so it stays with the code.
-
-Ask the user only about things you cannot infer and that change the result
-(for example the subject of the hero). Otherwise choose sensibly and say what
-you chose.
-
-### Phase 2 — Visual direction: scale, light, palette
-
-Decide these before drawing anything. Everything else follows from them.
-
-- **One pixel scale.** Pick one integer CSS scale for the whole page, such as 3
-  CSS px per sprite pixel. Every sprite, frame, border and animation step is a
-  multiple of it. Size each sprite from its display size: a 96 px icon slot at
-  3× is a 32 px sprite. If a sprite appears at two sizes, draw it at two sizes
-  (`icon.svg` 32 px and `icon-sm.svg` 16 px), never scale one file by 12.5× and
-  5.5×. Narrow phone layouts may drop to 2×, but everything drops together.
-- **One light.** Upper left, slightly in front (`LIGHT` in the kit). Spheres,
-  cylinders, craters, bevels and frames all use it.
-- **One palette family.** A short ramp (5–8 colours, darkest first) per
-  material, hue-shifted: shadows lean cool (indigo), highlights lean warm
-  (cream). The materials share their dark end so they sit in one world. Avoid
-  pure black and pure white; the outline is a deep indigo like `#07060f`.
-  Derive accent ramps from the brand colours when there are any. See
+- **Size.** Pick the sprite's pixel size from how big it will be shown: a 96 px
+  slot at 3× is a 32×32 sprite. Common sizes: 16, 24, 32, 48, 64. Need it at two
+  display sizes? Draw it at two sizes rather than scaling one.
+- **Light.** One direction for the whole set: upper left, slightly in front
+  (`LIGHT`). Mixed light directions are the fastest way to make a set look
+  amateur.
+- **Palette.** One short ramp per material, darkest first: 3–4 colours for
+  sprites up to 32 px, 5–8 for large ones. Shift hue along the ramp — shadows
+  cooler (towards indigo), highlights warmer (towards cream) — and let all
+  materials share the same dark end. Use a deep indigo (`#07060f`) for outlines
+  instead of pure black. Ready-made ramps and how to build new ones:
   `references/shading-and-palettes.md`.
-- **Outline policy.** Small sprites over busy backgrounds get a 1 px dark
-  outline; scenery and large shapes use a lit rim instead.
 
-### Phase 3 — Set up the generator
+### 2. Draw: silhouette, then light, then detail
 
-Draw the sprites with code, not once by hand in an editor. The whole set then
-shares the same light, palette and scale; requested changes ("bigger crater",
-"less orange") are an edit and a re-run; and the output is the same pixels
-every run, so it diffs cleanly.
+**Silhouette first.** Block in the shape in one flat colour and check it reads
+as the object. If it doesn't, no shading will fix it.
 
-1. Copy `scripts/pixel-kit.mjs` and `templates/generate-sprites.mjs` into the
-   project's scripts folder (for example `scripts/`).
-2. Edit the template's header: the scale, light, palette, outline policy and
-   asset list from phases 1–2. Point `OUT` at the folder the site serves.
-3. Add a script to `package.json` if there is one (`"sprites": "node
-   scripts/generate-sprites.mjs"`), and add the preview folder
-   (`.sprite-preview/`) to `.gitignore`.
-4. Run it once to check the setup works.
+**Choose the method by size:**
+- **Up to ~32 px:** place pixels by hand with `fromMap`. Each character is one
+  pixel; use upper/lower-case pairs for lit/shaded versions of a colour.
+  Hand placement beats procedural shading at this size.
+- **Larger or round forms:** compute a 0..1 tone per pixel from the light
+  (`sphere`, `cylinderTone`, or `dot(normal, LIGHT)`), add features as offsets
+  of about one ramp step, and snap to the ramp with `shade()`.
+- **Icons needed at two sizes:** draw in 0..1 coordinates with
+  `canvas.each((x, y, u, v) => …)` so one function works at both sizes, then
+  hand-fix the small one if it turns mushy.
 
-Hand-drawn sprites fit this workflow too: store them as `fromMap` text maps in
-the generator, so they live with everything else.
+**Never use smooth gradients.** Dozens of in-between colours read as a blurry
+render. Every pixel comes from the ramp.
 
-### Phase 4 — Draw the assets
+**Dither only on seams** between two ramp steps — `spread` controls it:
 
-Start with the piece that sets the tone (usually the hero), get it right, then
-draw the rest to match it. Copy recipes from `examples/showcase.mjs`.
-
-**Shade with ramps, never gradients.** Compute a 0..1 tone per pixel (light
-plus texture offsets), then snap it to the ramp with `shade()`. A continuous
-gradient makes dozens of in-between colours and reads as a blurry render.
-
-**Dither only on seams** between two ramp steps. The `spread` argument decides
-how far it reaches:
-
-| spread | look | use for |
+| spread | result | use for |
 |---|---|---|
-| 0 | clean bands | rims, outlines, thin details, UI, saturated colours |
-| 0.15–0.25 | a hint of texture | small sprites, saturated materials |
-| ~0.42 | soft checkerboard seam | planets, large surfaces |
-| > 1 | noise everywhere | almost never; it looks like a compression glitch |
+| 0 | clean bands | rims, outlines, thin lines, small sprites, saturated colours |
+| 0.15–0.25 | light texture | medium sprites, saturated materials |
+| ~0.42 | soft checkerboard seam | planets, big surfaces |
+| > 1 | noise | avoid |
 
-**Form before detail.** Keep the brightest step for rims and speculars
-(`rimTone()`), let the shadow side fall to the darkest step at the silhouette,
-and make features about one ramp step strong (thresholded noise, not raw
-noise).
+**Light the form.** Brightest step on the lit rim (`rimTone()`), darkest at the
+shadow-side edge, one clear highlight. Add features (craters, panels, folds) as
+thresholds, not raw noise: thresholds make shapes, raw noise makes grain.
 
-**Small sprites (under ~32 px):** fewer, bigger shapes and 3–4 colours per
-material. Hand placement with `fromMap` often beats procedural shading. Icons
-drawn in 0..1 coordinates (`canvas.each((x, y, u, v) => ...)`) work at both
-sizes from one function.
+### 3. Clean up
 
-**Clean like a hand would.** Run `cleanOrphans()` after shading to remove lone
-specks while keeping intentional checkerboards; protect deliberate single
-pixels (eyes, LEDs, stars) with its `keep` callback. Add `outline()` per the
-outline policy.
+- `cleanOrphans()` removes lone specks left by shading while keeping
+  intentional checkerboards; protect deliberate single pixels (eyes, sparks)
+  with its `keep` callback.
+- `outline()` adds a 1 px dark edge. Use it on small sprites that must read on
+  any background; skip it on large scenery, where a lit rim does the job.
+- `colorCount()` should be roughly the palette size. Far more means a gradient
+  or stray colours slipped in.
 
-### Phase 5 — Review the contact sheet
+### 4. Review a contact sheet — actually look
 
-Render every asset on a contact sheet with nearest-neighbour zoom on the real
-background colour (the template's `contactSheet()`), then open the PNG and
-actually look at it. Check:
+Put every sprite on one sheet with `scaled(5)` or more, on the background it
+will be used on, save it, then open the image and look at it. Check:
 
-- the silhouette alone reads as the intended object;
-- it still reads at 1× its displayed size;
-- the light comes from the same side on every asset;
-- nothing is speckled, washed out or noisy (see the failure patterns below);
-- the canvas shape matches its slot (a square icon slot needs a square canvas,
-  padded with transparency);
-- anything that will sit behind text is dark and calm enough for the text.
+- silhouettes read at a glance, and still read at 1× size;
+- light comes from the same side on every sprite;
+- no speckles, no washed-out colours, no noisy dither (see below);
+- sprites in a set share size, outline style and palette;
+- square slots get square canvases (pad with transparency).
 
-Fix and re-run until the sheet passes. If you are replacing existing sprites,
-put old and new side by side. A redraw is not automatically better: a simple,
-chunky, outline-free sprite with personality often beats a "technically
-better" one with outlines and heavy shading. If the new version is not clearly
-better, keep the original pixels (as a `fromMap` map) and move on, and ask the
-user before overwriting a hand-drawn piece.
+Fix and re-run until the sheet is clean. When redrawing someone's existing
+sprite, compare old and new side by side: a simple sprite with personality
+often beats a "technically better" one with outlines and heavy shading. If the
+new one isn't clearly better, keep the original.
 
-### Phase 6 — Integrate on the grid
+### 5. Export
 
-Read `references/web-integration.md`. The essentials:
+- `savePng()` writes 1 sprite pixel = 1 image pixel. Scale up where it's
+  displayed, by a whole number, with nearest-neighbour (`image-rendering:
+  pixelated` on the web), never by resampling the file.
+- `saveSvg(path, scale)` writes a crisp vector version sized at `scale` —
+  ideal for small icons on web pages.
+- Show the user the contact sheet and say how to re-run the script.
 
-- Ship PNGs at 1 sprite pixel = 1 image pixel; scale in CSS with
-  `image-rendering: pixelated` and explicit width and height that are exact
-  multiples. Small sprites and icons are better as SVG from `saveSvg()`:
-  crisp at any zoom, tiny, no `image-rendering` needed.
-- Don't stretch scenery to the viewport (`cover`, `100%`): a fixed-size,
-  centred backdrop keeps pixels square on every screen.
-- Motion moves in whole sprite pixels: `steps()` timing, `translate` snapped
-  with `round(..., 3px)`. Don't rotate pixel sprites — rotation resamples and
-  smears them; swing between pre-drawn frames, translate, or blink instead.
-- Bring the UI onto the same grid: borders, dividers, focus rings and shadow
-  offsets are multiples of the scale; icons such as the menu button are pixel
-  SVGs; big numbers can use a 5×7 pixel font as SVG with the real text kept for
-  screen readers.
-- Turn motion off under `prefers-reduced-motion`.
+If the sprites go into a web page and need CSS (exact scaling, frames,
+animation, pixel fonts), see `references/web-integration.md`.
 
-### Phase 7 — Verify in the browser
+## Failure patterns
 
-Go through `references/review-checklist.md`. At minimum:
+Check every sprite for these.
 
-1. Load the page at a desktop width and a phone width and look at every
-   section, not only the hero.
-2. Run the checklist's scale-audit snippet: no pixel image may be shown at a
-   non-integer scale, and one scale is used per breakpoint.
-3. Check the console for errors and missing images.
-4. Re-run the generator and confirm nothing changed (compare decoded pixels,
-   or file hashes on the same machine).
-5. Run the project's own tests, linters and build if it has them.
-
-If you cannot open a browser, say so plainly and do the static version:
-compute each image's displayed size from the markup and CSS and confirm it is
-an exact multiple of its source size.
-
-### Phase 8 — Deliver
-
-Tell the user, briefly:
-
-- what was made, with the contact sheet (and before/after if sprites were
-  replaced);
-- the visual direction (scale, light, palette) and where the generator lives;
-- how to regenerate (`npm run sprites` or `node scripts/generate-sprites.mjs`);
-- what was verified and how, and anything left undone or unverified.
-
-Add a short "Pixel graphics" note to the project README describing the visual
-direction and the regenerate command, so the next person (or the next
-session) keeps the system consistent.
-
-## Common failure patterns
-
-Check every asset for these; each one came from a real project.
-
-- **Mixed pixel sizes.** One file scaled to two sizes, or `width: 100%` on a
-  sprite. Draw each size; set exact CSS sizes.
-- **Washed-out saturated colours.** Dithering orange against the pale top of
-  its ramp turns it peach and polka-dotted. Compress the tone range for
-  saturated materials (`tone * 0.78 + 0.08`) and use spread ≤ 0.15.
-- **Speckled rims and outlines.** Dithering a 1-px rim gives broken dots. Use
-  spread 0 on rims, frames and lines.
-- **Pillow shading.** Light radiating from the centre instead of from the
-  scene's light. Always shade with the shared `LIGHT`.
+- **Mixed light.** Sprites in one set lit from different sides.
+- **Pillow shading.** Light spreading from the centre outwards instead of from
+  the light direction.
+- **Washed-out saturated colour.** Dithering orange against the pale top of
+  its ramp turns it peach and dotty. Compress the tone range
+  (`tone * 0.78 + 0.08`) and use spread ≤ 0.15.
+- **Speckled rims and lines.** Dither on a 1 px edge gives broken dots; use
+  spread 0 there.
 - **Over-rendered small sprites.** Under ~24 px, texture turns to mush; use
-  flat shapes and few colours.
-- **Wrong form.** A satellite dish drawn as a dome reads as a mushroom. Fix
-  the silhouette before the shading.
-- **Lost features.** A polar cap facing straight up is foreshortened away;
-  tilt the axis so key features face the viewer.
-- **Line aliasing.** Many thin concentric rings alias into combs; use fewer,
-  solid bands.
-- **Busy visuals behind text.** A bright planet under a headline hurts
-  readability; a backlit night side with a glowing rim keeps the drama.
-- **"Improving" good hand-drawn sprites.** Outlines and heavy shading can make
-  a charming sprite worse. Compare, and keep the original when in doubt.
+  flat shapes and 3–4 colours.
+- **Wrong form.** A satellite dish drawn as a dome reads as a mushroom. Fix the
+  silhouette before the shading.
+- **Lost features.** A polar cap facing straight up gets squashed out of view;
+  tilt the form so key features face the viewer.
+- **Aliased thin lines.** Many thin parallel or concentric lines turn into
+  combs; use fewer, solid bands.
+- **Jaggies.** Diagonal lines and curves should step in even runs (1-1-1,
+  2-2-2, 1-2-1-2), not random lengths.
+- **Mixed pixel sizes.** One sprite scaled to two sizes, or scaled by a
+  fraction. Draw each size; scale by whole numbers only.

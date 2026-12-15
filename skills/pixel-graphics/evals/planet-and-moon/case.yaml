@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: planet-and-moon
+expected_outcome: |
+  A planet and a moon as PNGs, shaded from one light direction with short palette ramps and dithering only at tone boundaries, with readable surface features, clean round silhouettes and no blur.

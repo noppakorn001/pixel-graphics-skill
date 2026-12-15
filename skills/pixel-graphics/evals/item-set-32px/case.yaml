@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: item-set-32px
+expected_outcome: |
+  Four 32x32 PNG item sprites (sword, potion, key, shield) that read clearly, share one light direction, outline style and palette family, use few colours, and come with a zoomed preview sheet.

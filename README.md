@@ -1,49 +1,43 @@
 # pixel-graphics-skill
 
-A [Claude skill](https://docs.claude.com/en/docs/agents-and-tools/agent-skills/overview) for
-drawing **high-quality pixel graphics for the web**, plus the small, dependency-free
-JavaScript toolkit it uses.
+A [Claude skill](https://docs.claude.com/en/docs/agents-and-tools/agent-skills/overview)
+that lets Claude draw **high-quality pixel graphics** — sprites, icons, items,
+planets, tiles, UI frames — quickly and consistently, plus the small,
+dependency-free JavaScript toolkit it draws with.
 
 ![Three planets and a rocket drawn with pixel-kit, shown at 5x](docs/showcase.png)
 
-Pixel graphics look "high quality" when everything looks drawn by one hand on
-one grid under one light. Most pixel visuals on the web fall short on
-**consistency**, not detail: pixels of different sizes on one page, sprites lit
-from different sides, noisy dithering, blurry scaling, smooth gradients
-pretending to be pixels. This skill teaches Claude a workflow that avoids all of
-that, from drawing sprites in code to putting them on the page at a crisp,
-exact scale.
+Polished pixel graphics look drawn by one hand: one light direction, a few
+deliberate colours per material, crisp silhouettes, no stray pixels. Without
+guidance, AI-made pixel sprites tend to miss exactly these things: mixed light,
+smooth gradients, noisy dithering, mushy small sprites. This skill gives Claude
+a short drawing workflow and a toolkit so the output is clean the first time.
 
 ## What's inside
 
 | Path | What it is |
 |---|---|
-| [`skills/pixel-graphics/SKILL.md`](skills/pixel-graphics/SKILL.md) | The skill: an eight-phase workflow from brief to shipped, rules and common failure patterns |
-| [`skills/pixel-graphics/templates/generate-sprites.mjs`](skills/pixel-graphics/templates/generate-sprites.mjs) | A starter generator to copy into a project: visual-direction header, palette, example assets, contact sheet |
+| [`skills/pixel-graphics/SKILL.md`](skills/pixel-graphics/SKILL.md) | The skill: a five-step drawing workflow and common failure patterns |
+| [`skills/pixel-graphics/templates/generate-sprites.mjs`](skills/pixel-graphics/templates/generate-sprites.mjs) | A starter drawing script: palette, a lit sphere, an icon at two sizes, a frame, a contact sheet |
 | [`skills/pixel-graphics/scripts/pixel-kit.mjs`](skills/pixel-graphics/scripts/pixel-kit.mjs) | The toolkit: canvas, palette ramps, dithering, lit spheres, outlines, PNG/SVG export |
-| [`skills/pixel-graphics/references/`](skills/pixel-graphics/references/) | Deeper notes: [shading & palettes](skills/pixel-graphics/references/shading-and-palettes.md), [web integration (CSS)](skills/pixel-graphics/references/web-integration.md), [review checklist](skills/pixel-graphics/references/review-checklist.md) |
+| [`skills/pixel-graphics/references/`](skills/pixel-graphics/references/) | Deeper notes: [shading & palettes](skills/pixel-graphics/references/shading-and-palettes.md), and (optional) [using sprites on a web page](skills/pixel-graphics/references/web-integration.md) |
 | [`skills/pixel-graphics/examples/showcase.mjs`](skills/pixel-graphics/examples/showcase.mjs) | A complete example that draws everything on this page |
 | [`tests/`](tests/) | Tests for the toolkit (`npm test`) |
 
 ## The rules, in short
 
-1. **One pixel scale.** Every sprite, frame, border and animation step is a
-   whole multiple of one CSS scale (for example 3 CSS px per sprite pixel). A
-   sprite needed at two sizes is drawn twice, never scaled by 12.5×.
-2. **One light.** Everything is lit from the upper left, so the set reads as
-   one world.
-3. **Short, hue-shifted ramps.** 5–8 colours per material; shadows lean cool,
-   highlights lean warm. No smooth gradients.
-4. **Dither only on seams.** Ordered dithering where two ramp steps meet, flat
-   colour everywhere else. No dithering on rims, outlines or saturated colours.
-5. **Clean like a hand would.** Remove orphan pixels; outline sprites that sit on
-   busy backgrounds.
-6. **Integrate on the grid.** `image-rendering: pixelated` at exact sizes,
-   fixed-size scenery, `steps()` and `round()` for motion, no rotation, and UI
-   borders, dividers and focus rings on the same grid.
-7. **Review before shipping.** Contact sheet, real page at desktop and phone
-   sizes, a scale audit, and a determinism check. And keep hand-drawn sprites that
-   already work: redrawing isn't always an improvement.
+1. **Decide size, light and palette first.** Size from where the sprite is
+   shown; one light (upper left) for the whole set; one short, hue-shifted ramp
+   per material — shadows cool, highlights warm.
+2. **Silhouette, then light, then detail.** Small sprites are placed by hand
+   from text maps; large or round forms are shaded from the light and snapped
+   to the ramp. No smooth gradients.
+3. **Dither only on seams** between two ramp steps, never on rims, outlines or
+   small sprites.
+4. **Clean up.** Remove orphan pixels, outline small sprites, check the colour
+   count.
+5. **Review a contact sheet** at 5× and actually look at it before calling it
+   done. Keep existing hand-drawn sprites that already work.
 
 ## Dithering, the most common mistake
 
@@ -89,23 +83,16 @@ cd pixel-graphics-skill/skills && zip -r pixel-graphics.zip pixel-graphics
 
 ## Using it
 
-Just ask for pixel graphics; the skill triggers on its own. For example:
+Just ask; the skill triggers on its own. For example:
 
-- "Redo the hero of my landing page as a pixel-style night sky with a moon."
-- "Make 32×32 pixel icons for these four features, same style as the logo."
-- "My pixel sprites look blurry and some look bigger than others. Fix it."
-- "Upgrade the game's UI to look like a polished 16-bit RPG menu."
+- "Make a 32×32 item set for my RPG: sword, potion, key and shield."
+- "Draw a pixel planet and a moon for my game's title screen."
+- "Make 4 pixel icons for my landing page that show at 96px and 48px."
+- "These sprites look flat and noisy. Clean them up."
 
-Claude then works through the skill's eight phases:
-
-1. **Brief and asset list** — what to make, where it goes, what already exists
-2. **Visual direction** — one pixel scale, one light, one palette family
-3. **Generator setup** — copies pixel-kit and the starter template into your project
-4. **Drawing** — ramps, seam-only dithering, cleanup, outlines
-5. **Contact sheet review** — checks silhouettes, light, noise, readability
-6. **Integration** — exact CSS sizes, fixed-size scenery, grid-aligned motion and UI
-7. **Browser verification** — desktop and phone, scale audit, console, determinism
-8. **Delivery** — what was made, how to regenerate, what was verified
+Claude decides size, light and palette, writes a short drawing script with
+pixel-kit, cleans the result, checks a contact sheet, and hands you the PNG/SVG
+files plus the script to re-run.
 
 ## Using the toolkit directly
 
@@ -165,8 +152,8 @@ differ between zlib builds, so CI compares decoded pixels, using
 
 ## Background
 
-These rules were distilled from upgrading a portfolio site to a consistent
-pixel-style space theme: planets, an Earth horizon, a nebula, mission icons, a
+These rules were distilled from redrawing a portfolio site's graphics as a
+consistent pixel-style space theme: planets, an Earth horizon, a nebula, mission icons, a
 satellite, a rocket, a cow on the Moon, 9-slice card frames, pixel fonts and
 grid-aligned UI. The mistakes along the way (washed-out orange parachutes,
 speckled shield rims, a satellite dish that looked like a mushroom, a cow that

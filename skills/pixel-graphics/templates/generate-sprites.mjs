@@ -1,17 +1,16 @@
-// Draws this project's pixel graphics.
+// Draws a set of pixel sprites.
 //
-//   node scripts/generate-sprites.mjs
+//   node generate-sprites.mjs
 //
-// Visual direction (decide these once, before drawing; every asset follows them):
-//   Scale:   3 CSS px per sprite pixel (phones: 2x for everything at once)
+// Decide these once, before drawing; every sprite follows them:
 //   Light:   upper left, slightly in front (LIGHT from pixel-kit)
 //   Palette: the ramps in P below; shadows lean indigo, highlights lean warm
-//   Outline: OUTLINE on small sprites over busy backgrounds; none on scenery
+//   Outline: OUTLINE on small sprites; none on large scenery (use a lit rim)
 //
-// Asset list (source size -> displayed size):
-//   hero-moon.png   48x48  -> 144x144
-//   icon-*.svg      32x32  -> 96x96 (and *-sm.svg 16x16 -> 48x48)
-//   frame-card.png   9x9   -> border-image 4 fill / 12px
+// Sprite list (pixel size, and where it is shown):
+//   moon.png        48x48
+//   icon.svg        32x32 (and icon-sm.svg 16x16 for a smaller slot)
+//   frame-card.png   9x9  (9-slice tile)
 //
 // Output is deterministic: the same script always draws the same pixels.
 
@@ -34,9 +33,9 @@ import {
   spin,
 } from "./pixel-kit.mjs";
 
-const OUT = pathToFileURL(`${resolve("public/sprites")}/`); // where the site serves sprites from
-const PREVIEW = pathToFileURL(`${resolve(".sprite-preview")}/`); // contact sheets, not shipped
-const SCALE = 3;
+const OUT = pathToFileURL(`${resolve("sprites")}/`); // shipped sprites
+const PREVIEW = pathToFileURL(`${resolve("sprites-preview")}/`); // contact sheets to look at
+const SCALE = 3; // CSS px per sprite pixel for SVG exports
 const OUTLINE = hex("#07060f");
 
 /* ---------- Palette: one ramp per material, darkest first ---------- */
@@ -101,9 +100,9 @@ const icon = iconExample(32);
 const iconSmall = iconExample(16);
 const card = cardFrame();
 
-moon.savePng(new URL("hero-moon.png", OUT));
-icon.saveSvg(new URL("icon-example.svg", OUT), SCALE);
-iconSmall.saveSvg(new URL("icon-example-sm.svg", OUT), SCALE);
+moon.savePng(new URL("moon.png", OUT));
+icon.saveSvg(new URL("icon.svg", OUT), SCALE);
+iconSmall.saveSvg(new URL("icon-sm.svg", OUT), SCALE);
 card.savePng(new URL("frame-card.png", OUT));
 
 contactSheet("sheet", [moon, icon, iconSmall, card]);
